@@ -1,0 +1,9 @@
+# GitHub Copilot Instructions — ICT Chart, Bar Replay & Trade Room
+
+## Strict Engineering Rules
+1. **Real Historical Market Data Only (No Mock Data):** Never use `Math.random()` or synthetic candle generators. Fetch live/historical OHLCV from Binance Public API (`PAXGUSDT` for XAUUSD, `EURUSDT` for EURUSD) or parse user-uploaded MT4/MT5/TradingView CSV/TSV files.
+2. **Dynamic Timeframe Resampling:** Keep base candle data and dynamically aggregate buckets via `bucketStart = Math.floor(timestamp / (targetMinutes * 60)) * (targetMinutes * 60)` supporting standard and custom timeframes (e.g., `7m`, `10m`, `3H`).
+3. **Absolute Anchor Coordinates for Drawings:** Store all drawing objects (`Box`, `Trendline`, `Ray`, `Long/Short Position`, `Fibonacci`) using `{ timestamp, price }` points—never pixel coordinates—so objects stay aligned across timeframe changes and zoom levels. Include Object Tree (hide/lock/delete) and Auto-Clear (Daily Reset / TTL, skipping locked items).
+4. **No Look-Ahead Bias in Bar Replay:** In Replay / Blind Backtest mode (`T_cut`), filter `visibleCandles = allCandles.filter(c => c.timestamp <= T_cut)`. All chart rendering, ICT indicators, and Auto-Checklist scans must strictly read `visibleCandles` only.
+5. **ICT Quantitative Engine (Standard OHLC):** Compute ICT structures from raw OHLC even when viewing Heikin Ashi. Use `N=5` (LTF) and `N=8` (HTF) for swing detection, display only recent active structures without overlapping labels, and enforce sequential timestamp order (`t_next > t_prev`) in Auto-Checklist: `Liquidity Sweep -> CISD/BOS -> FVG in Discount/Premium -> Mitigation`.
+6. **Responsive Mobile/Tablet/Desktop UI:** Maintain 3-breakpoint responsive layout (Mobile Portrait 62%/38% with collapsible bottom sheet & floating toolbar, Tablet/Landscape 68%/32% split-view with collapsible sidebar, Desktop).
